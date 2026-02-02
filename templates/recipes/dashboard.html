@@ -1,0 +1,61 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}{{ section_title }} - My Recipe Project{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="display-5 fw-bold">{{ section_title }}</h1>
+            <p class="text-muted">Manage your culinary collection</p>
+        </div>
+        {% if not user.is_staff %}
+        <a href="{% url 'recipes:create' %}" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm">
+            <i class="fas fa-plus me-2"></i>Add New Recipe
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% if recipes %}
+        {% for recipe in recipes %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card recipe-card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-3">{{ recipe.title }}</h5>
+                    <p class="card-text text-muted small mb-4">{{ recipe.description|truncatewords:20 }}</p>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="badge bg-light text-dark rounded-pill px-3 py-2">
+                            <i class="far fa-clock me-1 text-primary"></i> {{ recipe.total_time }} mins
+                        </span>
+                        <small class="text-muted">By {{ recipe.author.username|default:"System" }}</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'recipes:detail' recipe.id %}" class="btn btn-view btn-sm flex-grow-1">View</a>
+                        {% if not user.is_staff or user == recipe.author %}
+                        <a href="#" class="btn btn-outline-secondary btn-sm rounded-3 px-3"><i
+                                class="fas fa-edit"></i></a>
+                        <a href="#" class="btn btn-outline-danger btn-sm rounded-3 px-3"><i
+                                class="fas fa-trash"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-12">
+            <div class="text-center py-5 bg-light rounded-3 border border-dashed">
+                <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                <h3>No recipes found</h3>
+                <p class="text-muted">{% if not user.is_staff %}Start by adding your first recipe!{% else %}There are no
+                    recipes in the system yet.{% endif %}</p>
+                {% if not user.is_staff %}
+                <a href="{% url 'recipes:create' %}" class="btn btn-primary rounded-pill px-4 mt-2">Create Recipe</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

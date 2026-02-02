@@ -1,0 +1,131 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Add New Recipe - My Recipe Project{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="bg-primary p-4 text-center text-white">
+                    <i class="fas fa-utensils fa-3x mb-3"></i>
+                    <h2 class="fw-bold mb-0">Share Your Recipe</h2>
+                    <p class="text-white-50 small">Fill in the details below to add a new recipe</p>
+                </div>
+                <div class="card-body p-5">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="title" class="form-label fw-bold">Recipe Title</label>
+                            <input type="text" class="form-control rounded-3" id="title" name="title"
+                                placeholder="e.g. Chicken Biryani" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-bold">Short Description</label>
+                            <textarea class="form-control rounded-3" id="description" name="description" rows="2"
+                                placeholder="Tell us a bit about this dish..." required></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label for="instructions" class="form-label fw-bold">Cooking Instructions</label>
+                            <textarea class="form-control rounded-3" id="instructions" name="instructions" rows="6"
+                                placeholder="Step by step instructions..." required></textarea>
+                        </div>
+
+                        <div class="row g-3 mb-5">
+                            <div class="col-md-4">
+                                <label for="prep_time" class="form-label fw-bold">Prep Time (mins)</label>
+                                <input type="number" class="form-control rounded-3" id="prep_time" name="prep_time"
+                                    required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="cook_time" class="form-label fw-bold">Cook Time (mins)</label>
+                                <input type="number" class="form-control rounded-3" id="cook_time" name="cook_time"
+                                    required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="servings" class="form-label fw-bold">Servings</label>
+                                <input type="number" class="form-control rounded-3" id="servings" name="servings"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="fw-bold mb-0">Ingredients</h4>
+                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3"
+                                id="add-ingredient">
+                                <i class="fas fa-plus me-1"></i> Add Another
+                            </button>
+                        </div>
+
+                        <div id="ingredients-container" class="mb-5">
+                            <div class="row g-2 mb-3 ingredient-row">
+                                <div class="col-md-5">
+                                    <input type="text" class="form-control rounded-3" name="ingredient_name"
+                                        placeholder="Ingredient Name">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control rounded-3" name="ingredient_quantity"
+                                        placeholder="Qty">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control rounded-3" name="ingredient_unit"
+                                        placeholder="Unit">
+                                </div>
+                                <div class="col-md-1">
+                                    <button type="button"
+                                        class="btn btn-light text-danger btn-sm h-100 w-100 rounded-3 remove-ingredient">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary py-3 rounded-pill fw-bold shadow-sm">
+                                Save Recipe
+                            </button>
+                            <a href="{% url 'recipes:dashboard' %}" class="btn btn-light py-3 rounded-pill fw-bold">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control {
+        border-radius: 12px;
+        padding: 0.8rem 1.2rem;
+        border: 1px solid #eee;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        box-shadow: 0 0 0 4px rgba(255, 77, 77, 0.1);
+        border-color: var(--primary);
+    }
+</style>
+
+<script>
+    document.getElementById('add-ingredient').addEventListener('click', function () {
+        const container = document.getElementById('ingredients-container');
+        const firstRow = container.querySelector('.ingredient-row');
+        const newRow = firstRow.cloneNode(true);
+        newRow.querySelectorAll('input').forEach(input => input.value = '');
+        container.appendChild(newRow);
+    });
+
+    document.addEventListener('click', function (e) {
+        if (e.target && (e.target.classList.contains('remove-ingredient') || e.target.closest('.remove-ingredient'))) {
+            const rows = document.querySelectorAll('.ingredient-row');
+            if (rows.length > 1) {
+                const row = e.target.closest('.ingredient-row');
+                row.remove();
+            }
+        }
+    });
+</script>
+{% endblock %}
